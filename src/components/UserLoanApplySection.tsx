@@ -57,6 +57,7 @@ export function UserLoanApplySection() {
 
   const [openApply, setOpenApply] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [expandedLoanId, setExpandedLoanId] = useState<string | null>(null);
 
   // Form states
   const [requestedAmount, setRequestedAmount] = useState<number>(50000);
@@ -396,20 +397,123 @@ export function UserLoanApplySection() {
 
                     <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/60">
                       <span>Progress: {paidEmis.length} / {loan.tenure_months} EMIs paid</span>
-                      {nextEmi && (
+                      <div className="flex items-center gap-2">
                         <Button
                           size="sm"
-                          variant="outline"
+                          variant="ghost"
                           className="h-7 text-xs"
-                          onClick={() => {
-                            setPayEmi(nextEmi);
-                            setPayDate(new Date().toISOString().slice(0, 10));
-                          }}
+                          onClick={() => setExpandedLoanId(expandedLoanId === loan.id ? null : loan.id)}
                         >
-                          Pay Next EMI ({inr(nextEmi.amount)})
+                          {expandedLoanId === loan.id ? "Hide EMI Schedule" : `View EMI Schedule (${loanEmis.length})`}
                         </Button>
-                      )}
+                        {nextEmi && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs"
+                            onClick={() => {
+                              setPayEmi(nextEmi);
+                              setPayDate(new Date().toISOString().slice(0, 10));
+                            }}
+                          >
+                            Pay Next EMI ({inr(nextEmi.amount)})
+                          </Button>
+                        )}
+                      </div>
                     </div>
+
+                    {/* Full EMI Schedule Table */}
+                    {expandedLoanId === loan.id && (
+                      <div className="mt-3 overflow-x-auto rounded-md border border-border">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-secondary/40">
+                              <TableHead>#</TableHead>
+                              <TableHead>Due Date</TableHead>
+                              <TableHead>Total EMI</TableHead>
+                              <TableHead>Principal</TableHead>
+                              <TableHead>Interest</TableHead>
+                              <TableHead>Penalty</TableHead>
+                              <TableHead>Status</TableHead>
+                              <TableHead>Paid Date</TableHead>
+                              <TableHead>Payment Details</TableHead>
+                              <TableHead className="text-right">Action</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {loanEmis.length === 0 ? (
+                              <TableRow>
+                                <TableCell colSpan={10} className="py-4 text-center text-xs text-muted-foreground">
+                                  No EMI installments found.
+                                </TableCell>
+                              </TableRow>
+                            ) : (
+                              loanEmis.map((e) => {
+                                const isPaid = e.status === "paid";
+                                const overdue = !isPaid && new Date(e.due_date) < new Date(new Date().toDateString());
+                                return (
+                                  <TableRow key={e.id}>
+                                    <TableCell className="font-medium">{e.installment_no}</TableCell>
+                                    <TableCell className="whitespace-nowrap">
+                                      {new Date(e.due_date).toLocaleDateString("en-IN")}
+                                    </TableCell>
+                                    <TableCell className="font-semibold text-foreground">{inr(Number(e.amount))}</TableCell>
+                                    <TableCell className="text-muted-foreground">{inr(Number(e.principal_component ?? 0))}</TableCell>
+                                    <TableCell className="text-muted-foreground">{inr(Number(e.interest_component ?? 0))}</TableCell>
+                                    <TableCell className={Number(e.penalty_amount ?? 0) > 0 ? "text-red-600 font-medium" : "text-muted-foreground"}>
+                                      {inr(Number(e.penalty_amount ?? 0))}
+                                    </TableCell>
+                                    <TableCell>
+                                      {isPaid ? (
+                                        <Badge className="border-0 bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">Paid</Badge>
+                                      ) : overdue ? (
+                                        <Badge className="border-0 bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400">Overdue</Badge>
+                                      ) : (
+                                        <Badge className="border-0 bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">Pending</Badge>
+                                      )}
+                                    </TableCell>
+                                    <TableCell className="whitespace-nowrap text-xs">
+                                      {e.paid_date ? (
+                                        <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                                          {new Date(e.paid_date).toLocaleDateString("en-IN")}
+                                        </span>
+                                      ) : (
+                                        <span className="text-muted-foreground">—</span>
+                                      )}
+                                    </TableCell>
+                                    <TableCell className="text-xs text-muted-foreground">
+                                      {e.method ? (
+                                        <span>
+                                          <span className="uppercase font-medium text-foreground">{e.method}</span>
+                                          {e.reference ? ` (${e.reference})` : ""}
+                                        </span>
+                                      ) : (
+                                        "—"
+                                      )}
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                      {!isPaid && (
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          className="h-7 text-xs"
+                                          onClick={() => {
+                                            setPayEmi(e);
+                                            setPayDate(new Date().toISOString().slice(0, 10));
+                                          }}
+                                        >
+                                          Pay EMI
+                                        </Button>
+                                      )}
+                                    </TableCell>
+                                  </TableRow>
+                                );
+                              })
+                            )}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
                   </div>
                 );
               })

@@ -350,35 +350,59 @@ function BuyerPortal() {
                   <div className="mt-4 overflow-x-auto rounded-md border border-border">
                     <Table>
                       <TableHeader>
-                        <TableRow>
+                        <TableRow className="bg-secondary/30">
                           <TableHead>#</TableHead>
-                          <TableHead>Due date</TableHead>
-                          <TableHead>Amount</TableHead>
+                          <TableHead>Due Date</TableHead>
+                          <TableHead>Total EMI</TableHead>
+                          <TableHead>Principal</TableHead>
+                          <TableHead>Interest</TableHead>
                           <TableHead>Status</TableHead>
+                          <TableHead>Paid Date</TableHead>
+                          <TableHead>Method &amp; Ref</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {rows.map((e) => {
+                          const isPaid = e.status === "paid";
                           const overdue =
-                            e.status !== "paid" &&
+                            !isPaid &&
                             new Date(e.due_date) < new Date(new Date().toDateString());
                           return (
                             <TableRow key={e.id}>
-                              <TableCell>{e.installment_no}</TableCell>
-                              <TableCell>{e.due_date}</TableCell>
-                              <TableCell>{inr(Number(e.amount))}</TableCell>
+                              <TableCell className="font-medium">{e.installment_no}</TableCell>
+                              <TableCell className="whitespace-nowrap">
+                                {new Date(e.due_date).toLocaleDateString("en-IN")}
+                              </TableCell>
+                              <TableCell className="font-semibold">{inr(Number(e.amount))}</TableCell>
+                              <TableCell className="text-muted-foreground">{inr(Number(e.principal_component ?? 0))}</TableCell>
+                              <TableCell className="text-muted-foreground">{inr(Number(e.interest_component ?? 0))}</TableCell>
                               <TableCell>
-                                <Badge
-                                  variant={
-                                    e.status === "paid"
-                                      ? "default"
-                                      : overdue
-                                        ? "destructive"
-                                        : "secondary"
-                                  }
-                                >
-                                  {e.status === "paid" ? "paid" : overdue ? "overdue" : "pending"}
-                                </Badge>
+                                {isPaid ? (
+                                  <Badge className="border-0 bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">Paid</Badge>
+                                ) : overdue ? (
+                                  <Badge className="border-0 bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400">Overdue</Badge>
+                                ) : (
+                                  <Badge className="border-0 bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">Pending</Badge>
+                                )}
+                              </TableCell>
+                              <TableCell className="whitespace-nowrap text-xs">
+                                {e.paid_date ? (
+                                  <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                                    {new Date(e.paid_date).toLocaleDateString("en-IN")}
+                                  </span>
+                                ) : (
+                                  <span className="text-muted-foreground">—</span>
+                                )}
+                              </TableCell>
+                              <TableCell className="text-xs text-muted-foreground">
+                                {e.method ? (
+                                  <span>
+                                    <span className="uppercase font-medium text-foreground">{e.method}</span>
+                                    {e.reference ? ` (${e.reference})` : ""}
+                                  </span>
+                                ) : (
+                                  "—"
+                                )}
                               </TableCell>
                             </TableRow>
                           );

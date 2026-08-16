@@ -121,6 +121,7 @@ function AdminDashboard() {
       </div>
 
       <PendingPropertyRequestsCard />
+      <PendingLoanApplicationsCard />
       <SmsOtpToggleCard />
       <LoanConfigCard />
 
@@ -211,6 +212,89 @@ function PendingPropertyRequestsCard() {
                 <span className="text-sm font-medium">{inr(Number(b.booking_amount ?? 0))}</span>
                 <Button asChild size="sm">
                   <Link to="/properties">Review</Link>
+                </Button>
+              </div>
+            </div>
+          ))
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function PendingLoanApplicationsCard() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "pending_loan_applications"],
+    queryFn: async () => {
+      const { data: apps, error } = await supabase
+        .from("loan_applications")
+        .select("id, amount, tenure_months, purpose, created_at, tenant_id")
+        .eq("status", "pending")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      const ids = Array.from(new Set((apps ?? []).map((a) => a.tenant_id)));
+      const profMap = new Map<string, string>();
+      if (ids.length > 0) {
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("id, full_name, email")
+          .in("id", ids);
+        (profs ?? []).forEach((p) =>
+          profMap.set(p.id, p.full_name || p.email || "Unknown"),
+        );
+      }
+      return (apps ?? []).map((a) => ({
+        ...a,
+        applicant: profMap.get(a.tenant_id) ?? "Unknown",
+      }));
+    },
+    refetchOnWindowFocus: true,
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Landmark className="h-5 w-5 text-primary" />
+            <CardTitle>Pending Loan Applications</CardTitle>
+            {!isLoading && (data?.length ?? 0) > 0 && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">
+                {data?.length} pending
+              </span>
+            )}
+          </div>
+          <Button asChild size="sm" variant="outline">
+            <Link to="/loans">Review & Approve</Link>
+          </Button>
+        </div>
+        <CardDescription>
+          Loan requests submitted by property buyers awaiting your eligibility approval.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        ) : (data?.length ?? 0) === 0 ? (
+          <p className="text-sm text-muted-foreground">No pending loan applications.</p>
+        ) : (
+          (data ?? []).map((a: any) => (
+            <div
+              key={a.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
+            >
+              <div>
+                <p className="text-sm font-medium">{a.applicant}</p>
+                <p className="text-xs text-muted-foreground">
+                  Requested {inr(Number(a.amount))} · {a.tenure_months} mo · {a.purpose}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-muted-foreground">
+                  {new Date(a.created_at).toLocaleDateString()}
+                </span>
+                <Button asChild size="sm">
+                  <Link to="/loans">Approve / Reject</Link>
                 </Button>
               </div>
             </div>

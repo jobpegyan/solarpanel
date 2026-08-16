@@ -17,6 +17,7 @@ import {
 import { FileText } from "lucide-react";
 import { toast } from "sonner";
 import { round2 } from "@/lib/loan-utils";
+import { UserLoanApplySection } from "@/components/UserLoanApplySection";
 
 export const Route = createFileRoute("/_authenticated/buyer")({
   component: BuyerPortal,
@@ -259,6 +260,10 @@ function BuyerPortal() {
             })}
           </CardContent>
         </Card>
+
+        <div className="mt-6">
+          <UserLoanApplySection />
+        </div>
 
         <Card className="mt-6">
           <CardHeader>

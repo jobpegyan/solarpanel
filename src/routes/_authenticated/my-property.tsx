@@ -36,6 +36,7 @@ import {
   type PropertySettings,
 } from "@/lib/property-utils";
 import { Share2, Upload, Bell } from "lucide-react";
+import { UserLoanApplySection } from "@/components/UserLoanApplySection";
 
 export const Route = createFileRoute("/_authenticated/my-property")({
   ssr: false,
@@ -257,11 +258,16 @@ function MyProperty() {
         <TabsList className="flex w-full flex-wrap justify-start">
           <TabsTrigger value="available">Available</TabsTrigger>
           <TabsTrigger value="bookings">My bookings</TabsTrigger>
+          <TabsTrigger value="loans">Apply for Loan</TabsTrigger>
           <TabsTrigger value="schedule">Installments</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="alerts">Notifications</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="loans" className="mt-4">
+          <UserLoanApplySection />
+        </TabsContent>
 
         <TabsContent value="available" className="mt-4 space-y-4">
           <div className="flex flex-wrap items-center gap-3">

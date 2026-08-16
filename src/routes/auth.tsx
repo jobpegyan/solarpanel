@@ -84,7 +84,12 @@ function AuthPage() {
       password: p1.data,
     });
     setLoading(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      if (error.message === "Failed to fetch" || error.message.includes("fetch")) {
+        return toast.error("Database connection failed (Supabase project unreachable). Check internet connection or update Supabase URL in .env.");
+      }
+      return toast.error(error.message);
+    }
     toast.success("Signed in");
     await goHomeByRole();
   }

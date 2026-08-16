@@ -50,26 +50,26 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Rentaro — Rent & Private Loan Management for Modern Landlords" },
+      { title: "Property Sales & Loan Management — Home, Plot, Gala & Property Financing" },
       {
         name: "description",
         content:
-          "Rentaro is the all-in-one platform for landlords to manage tenants, rent collection, security deposits, documents and private loans with automated EMI and interest calculations.",
+          "All-in-one platform for property sales management (Homes, Plots, Galas) and property loans with flexible EMI calculations and document verification.",
       },
-      { property: "og:title", content: "Rentaro — Rent & Private Loan Management" },
+      { property: "og:title", content: "Property Sales & Loan Management" },
       {
         property: "og:description",
         content:
-          "Collect rent, track deposits, store documents, and manage private tenant loans with automated EMI calculations — from one clean dashboard.",
+          "Buy, sell, and finance properties including Homes, Plots, Galas, and commercial units with automated loan EMI calculations.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Rentaro — Rent & Private Loan Management" },
+      { name: "twitter:title", content: "Property Sales & Loan Management" },
       {
         name: "twitter:description",
         content:
-          "The professional way to manage rent, deposits, documents and private tenant loans.",
+          "Professional platform for Home, Plot, Gala sales and property loan management.",
       },
     ],
     links: [{ rel: "canonical", href: "/" }],
@@ -79,11 +79,11 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
-          name: "Rentaro",
+          name: "Property & Loan Manager",
           applicationCategory: "BusinessApplication",
           operatingSystem: "Web",
           description:
-            "All-in-one rent and private loan management for landlords, including tenants, deposits, documents, EMI and interest calculations.",
+            "Platform for property sales (Homes, Plots, Galas) and loan EMI management.",
           offers: {
             "@type": "Offer",
             price: "0",

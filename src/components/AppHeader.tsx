@@ -60,34 +60,10 @@ export function AppHeader({ email, fullName, role }: AppHeaderProps) {
                 Dashboard
               </Link>
               <Link
-                to="/rooms"
+                to="/properties"
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
               >
-                Rooms
-              </Link>
-              <Link
-                to="/tenants"
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
-              >
-                Tenants
-              </Link>
-              <Link
-                to="/rent"
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
-              >
-                Rent
-              </Link>
-              <Link
-                to="/loans"
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
-              >
-                Loans
-              </Link>
-              <Link
-                to="/deposits"
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
-              >
-                Deposits
+                Properties
               </Link>
               <Link
                 to="/galas"
@@ -96,12 +72,11 @@ export function AppHeader({ email, fullName, role }: AppHeaderProps) {
                 Galas
               </Link>
               <Link
-                to="/properties"
+                to="/loans"
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
               >
-                Properties
+                Loans
               </Link>
-
               <Link
                 to="/site-editor"
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
@@ -116,7 +91,7 @@ export function AppHeader({ email, fullName, role }: AppHeaderProps) {
               </Link>
             </nav>
           )}
-          {role === "buyer" && (
+          {(role === "buyer" || role === "tenant") && (
             <nav className="hidden items-center gap-1 md:flex">
               <Link
                 to="/buyer"
@@ -133,31 +108,11 @@ export function AppHeader({ email, fullName, role }: AppHeaderProps) {
               </Link>
             </nav>
           )}
-          {role === "tenant" && (
-            <nav className="hidden items-center gap-1 md:flex">
-              <Link
-                to="/dashboard"
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
-                activeOptions={{ exact: true }}
-              >
-                Dashboard
-              </Link>
-              <Link
-                to="/my-property"
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
-              >
-                Property
-              </Link>
-            </nav>
-          )}
-
-
-
         </div>
         <div className="flex items-center gap-3">
           {role && (
             <span className="hidden rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground sm:inline">
-              {role === "admin" ? "Admin" : role === "buyer" ? "Buyer" : "Tenant"}
+              {role === "admin" ? "Admin" : "Buyer"}
             </span>
           )}
           <DropdownMenu>

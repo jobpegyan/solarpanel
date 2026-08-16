@@ -10,11 +10,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { TenantCrmSection } from "@/components/TenantCrm";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Profile — Rent & Loan Manager" }] }),
+  head: () => ({ meta: [{ title: "Profile — Property & Loan Manager" }] }),
   component: ProfilePage,
 });
 
@@ -151,12 +150,6 @@ function ProfilePage() {
           </form>
         </CardContent>
       </Card>
-
-      {user && (
-        <div className="mt-6">
-          <TenantCrmSection tenantId={user.id} readOnly />
-        </div>
-      )}
     </div>
   );
 }

@@ -97,10 +97,12 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       .eq("user_id", userData.user.id);
     if (roles?.some((r) => r.role === "admin")) {
       throw redirect({ to: "/admin" });
+    } else {
+      throw redirect({ to: "/buyer" });
     }
   },
-  head: () => ({ meta: [{ title: "Dashboard — Rent & Loan Manager" }] }),
-  component: TenantDashboard,
+  head: () => ({ meta: [{ title: "Dashboard — Property & Loan Manager" }] }),
+  component: () => null,
 });
 
 const inr = (n: number) =>

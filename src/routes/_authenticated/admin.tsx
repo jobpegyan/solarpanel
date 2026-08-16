@@ -44,7 +44,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
       throw redirect({ to: "/dashboard" });
     }
   },
-  head: () => ({ meta: [{ title: "Admin Dashboard — Rent & Loan Manager" }] }),
+  head: () => ({ meta: [{ title: "Admin Dashboard — Property Sales & Loan Manager" }] }),
   component: AdminDashboard,
 });
 
@@ -56,56 +56,34 @@ const inr = (n: number) =>
   }).format(n || 0);
 
 async function fetchStats() {
-  const monthStart = new Date();
-  monthStart.setDate(1);
-  monthStart.setHours(0, 0, 0, 0);
-  const monthStartIso = monthStart.toISOString().slice(0, 10);
-
   const [
-    roomsTotal,
-    roomsOccupied,
-    roomsVacant,
-    roomsMaint,
-    tenantsTotal,
-    activeLeases,
-    rentCollected,
-    rentPending,
-    depositsSum,
+    propertiesTotal,
+    galasTotal,
     activeLoans,
     loanPending,
+    loansData,
+    pendingBookings,
   ] = await Promise.all([
-    supabase.from("rooms").select("*", { count: "exact", head: true }),
-    supabase.from("rooms").select("*", { count: "exact", head: true }).eq("status", "occupied"),
-    supabase.from("rooms").select("*", { count: "exact", head: true }).eq("status", "vacant"),
-    supabase.from("rooms").select("*", { count: "exact", head: true }).eq("status", "maintenance"),
-    supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "tenant"),
-    supabase.from("leases").select("*", { count: "exact", head: true }).eq("status", "active"),
-    supabase
-      .from("rent_payments")
-      .select("amount")
-      .eq("status", "paid")
-      .gte("paid_date", monthStartIso),
-    supabase.from("rent_payments").select("amount").eq("status", "pending"),
-    supabase.from("leases").select("security_deposit").eq("status", "active"),
+    supabase.from("properties").select("*", { count: "exact", head: true }),
+    supabase.from("galas").select("*", { count: "exact", head: true }),
     supabase.from("loans").select("*", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("loan_payments").select("amount").eq("status", "pending"),
+    supabase.from("loans").select("principal"),
+    supabase.from("property_bookings").select("*", { count: "exact", head: true }).eq("status", "pending"),
   ]);
 
-  const sum = (rows: { amount?: number | null; security_deposit?: number | null }[] | null, key: "amount" | "security_deposit") =>
-    (rows ?? []).reduce((acc, r) => acc + Number(r[key] ?? 0), 0);
+  const sumAmount = (rows: { amount?: number | null }[] | null) =>
+    (rows ?? []).reduce((acc, r) => acc + Number(r.amount ?? 0), 0);
+  const sumPrincipal = (rows: { principal?: number | null }[] | null) =>
+    (rows ?? []).reduce((acc, r) => acc + Number(r.principal ?? 0), 0);
 
   return {
-    roomsTotal: roomsTotal.count ?? 0,
-    roomsOccupied: roomsOccupied.count ?? 0,
-    roomsVacant: roomsVacant.count ?? 0,
-    roomsMaint: roomsMaint.count ?? 0,
-    tenantsTotal: tenantsTotal.count ?? 0,
-    activeLeases: activeLeases.count ?? 0,
-    rentCollected: sum(rentCollected.data, "amount"),
-    rentPending: sum(rentPending.data, "amount"),
-    depositsSum: sum(depositsSum.data, "security_deposit"),
+    propertiesTotal: propertiesTotal.count ?? 0,
+    galasTotal: galasTotal.count ?? 0,
     activeLoans: activeLoans.count ?? 0,
-    loanPending: sum(loanPending.data, "amount"),
+    loanPending: sumAmount(loanPending.data),
+    loanDisbursed: sumPrincipal(loansData.data),
+    pendingBookings: pendingBookings.count ?? 0,
   };
 }
 
@@ -124,7 +102,7 @@ function AdminDashboard() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Admin Dashboard</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Live overview of rooms, tenants, rent and loans.
+            Live overview of sale properties, galas, property bookings, and loans.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
@@ -133,17 +111,12 @@ function AdminDashboard() {
         </Button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={<DoorOpen className="h-4 w-4" />} label="Total Rooms" value={fmt(s?.roomsTotal, isLoading)} />
-        <StatCard icon={<DoorClosed className="h-4 w-4" />} label="Occupied" value={fmt(s?.roomsOccupied, isLoading)} />
-        <StatCard icon={<DoorOpen className="h-4 w-4" />} label="Vacant" value={fmt(s?.roomsVacant, isLoading)} />
-        <StatCard icon={<Wrench className="h-4 w-4" />} label="Maintenance" value={fmt(s?.roomsMaint, isLoading)} />
-        <StatCard icon={<Users className="h-4 w-4" />} label="Tenants" value={fmt(s?.tenantsTotal, isLoading)} />
-        <StatCard icon={<ClipboardList className="h-4 w-4" />} label="Active Leases" value={fmt(s?.activeLeases, isLoading)} />
-        <StatCard icon={<IndianRupee className="h-4 w-4" />} label="Rent Collected (This Month)" value={isLoading ? "…" : inr(s?.rentCollected ?? 0)} />
-        <StatCard icon={<AlertCircle className="h-4 w-4" />} label="Pending Rent" value={isLoading ? "…" : inr(s?.rentPending ?? 0)} tone="warn" />
-        <StatCard icon={<PiggyBank className="h-4 w-4" />} label="Active Deposits" value={isLoading ? "…" : inr(s?.depositsSum ?? 0)} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard icon={<DoorOpen className="h-4 w-4" />} label="Properties for Sale" value={fmt(s?.propertiesTotal, isLoading)} />
+        <StatCard icon={<DoorOpen className="h-4 w-4" />} label="Commercial Galas" value={fmt(s?.galasTotal, isLoading)} />
+        <StatCard icon={<ClipboardList className="h-4 w-4" />} label="Pending Property Requests" value={fmt(s?.pendingBookings, isLoading)} tone={s?.pendingBookings ? "warn" : undefined} />
         <StatCard icon={<Landmark className="h-4 w-4" />} label="Active Loans" value={fmt(s?.activeLoans, isLoading)} />
+        <StatCard icon={<IndianRupee className="h-4 w-4" />} label="Total Loans Disbursed" value={isLoading ? "…" : inr(s?.loanDisbursed ?? 0)} />
         <StatCard icon={<AlertCircle className="h-4 w-4" />} label="Pending Loan EMIs" value={isLoading ? "…" : inr(s?.loanPending ?? 0)} tone="warn" />
       </div>
 
@@ -157,14 +130,20 @@ function AdminDashboard() {
             <ClipboardList className="h-5 w-5 text-primary" />
             <CardTitle>Quick Actions</CardTitle>
           </div>
-          <CardDescription>Manage your property from here.</CardDescription>
+          <CardDescription>Manage property listings, galas and loans.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
           <Button asChild>
-            <Link to="/rooms">Manage Rooms</Link>
+            <Link to="/properties">Manage Properties</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/profile">My Profile</Link>
+            <Link to="/galas">Manage Galas</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/loans">Manage Loans</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/site-editor">Edit Website</Link>
           </Button>
         </CardContent>
       </Card>

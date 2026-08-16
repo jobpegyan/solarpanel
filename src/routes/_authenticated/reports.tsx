@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/reports")({
       throw redirect({ to: "/dashboard" });
     }
   },
-  head: () => ({ meta: [{ title: "Reports — Rent & Loan Manager" }] }),
+  head: () => ({ meta: [{ title: "Reports — Property Sales & Loan Manager" }] }),
   component: ReportsPage,
 });
 
@@ -69,74 +69,75 @@ function ReportsPage() {
   const { data: summary, isLoading } = useQuery({
     queryKey: ["reports-summary", from, to],
     queryFn: async () => {
-      const [rentRes, loanPayRes, loansRes, tenantsRes] = await Promise.all([
-        supabase
-          .from("rent_payments")
-          .select("amount, status, due_date, paid_date")
-          .gte("due_date", from)
-          .lte("due_date", to),
+      const [propsRes, loanPayRes, loansRes, galasRes] = await Promise.all([
+        supabase.from("properties").select("id, name, total_price, status"),
         supabase
           .from("loan_payments")
           .select("amount, status, due_date, paid_date")
           .gte("due_date", from)
           .lte("due_date", to),
         supabase.from("loans").select("id, principal, status"),
-        supabase.from("user_roles").select("user_id", { count: "exact", head: true }).eq("role", "tenant"),
+        supabase.from("galas").select("id, name, status"),
       ]);
 
-      const rentBilled = (rentRes.data ?? []).reduce((s, r) => s + Number(r.amount), 0);
-      const rentCollected = (rentRes.data ?? []).filter((r) => r.status === "paid").reduce((s, r) => s + Number(r.amount), 0);
       const emiBilled = (loanPayRes.data ?? []).reduce((s, r) => s + Number(r.amount), 0);
       const emiCollected = (loanPayRes.data ?? []).filter((r) => r.status === "paid").reduce((s, r) => s + Number(r.amount), 0);
       const activeLoans = (loansRes.data ?? []).filter((l) => l.status === "active").length;
       const disbursed = (loansRes.data ?? []).reduce((s, l) => s + Number(l.principal), 0);
+      const totalProperties = propsRes.data?.length ?? 0;
+      const totalGalas = galasRes.data?.length ?? 0;
 
       return {
-        rentBilled,
-        rentCollected,
-        rentPending: rentBilled - rentCollected,
+        totalProperties,
+        totalGalas,
         emiBilled,
         emiCollected,
         emiPending: emiBilled - emiCollected,
         activeLoans,
         disbursed,
-        tenants: tenantsRes.count ?? 0,
       };
     },
   });
-
-  const rentPct = useMemo(() => {
-    if (!summary || summary.rentBilled === 0) return 0;
-    return Math.round((summary.rentCollected / summary.rentBilled) * 100);
-  }, [summary]);
 
   const emiPct = useMemo(() => {
     if (!summary || summary.emiBilled === 0) return 0;
     return Math.round((summary.emiCollected / summary.emiBilled) * 100);
   }, [summary]);
 
-  async function exportRent() {
+  async function exportProperties() {
     const { data, error } = await supabase
-      .from("rent_payments")
-      .select("id, due_date, paid_date, amount, status, method, reference, notes, tenant_id, lease_id, profiles:tenant_id(full_name, email), leases(rooms(room_number))")
-      .gte("due_date", from)
-      .lte("due_date", to)
-      .order("due_date", { ascending: true });
+      .from("properties")
+      .select("id, code, name, area_sqft, price_per_sqft, total_price, status, created_at")
+      .order("created_at", { ascending: false });
     if (error) return toast.error(error.message);
-    const rows = (data ?? []).map((r) => ({
-      due_date: r.due_date,
-      paid_date: r.paid_date ?? "",
-      tenant: (r.profiles as { full_name: string | null } | null)?.full_name ?? "",
-      email: (r.profiles as { email: string | null } | null)?.email ?? "",
-      room: (r.leases as { rooms: { room_number: string } | null } | null)?.rooms?.room_number ?? "",
-      amount: r.amount,
-      status: r.status,
-      method: r.method ?? "",
-      reference: r.reference ?? "",
-      notes: r.notes ?? "",
+    const rows = (data ?? []).map((p) => ({
+      code: p.code,
+      name: p.name,
+      area_sqft: p.area_sqft ?? 0,
+      price_per_sqft: p.price_per_sqft ?? 0,
+      total_price: p.total_price ?? 0,
+      status: p.status,
+      created_at: p.created_at,
     }));
-    downloadCsv(`rent_${from}_to_${to}.csv`, rows);
-    toast.success(`Exported ${rows.length} rent rows`);
+    downloadCsv(`properties_${defaultTo}.csv`, rows);
+    toast.success(`Exported ${rows.length} properties`);
+  }
+
+  async function exportGalas() {
+    const { data, error } = await supabase
+      .from("galas")
+      .select("id, gala_number, area_sqft, sale_price, status, created_at")
+      .order("created_at", { ascending: false });
+    if (error) return toast.error(error.message);
+    const rows = (data ?? []).map((g) => ({
+      gala_number: g.gala_number,
+      area_sqft: g.area_sqft ?? 0,
+      sale_price: g.sale_price ?? 0,
+      status: g.status,
+      created_at: g.created_at,
+    }));
+    downloadCsv(`galas_${defaultTo}.csv`, rows);
+    toast.success(`Exported ${rows.length} galas`);
   }
 
   async function exportLoans() {
@@ -147,7 +148,7 @@ function ReportsPage() {
     if (error) return toast.error(error.message);
     const rows = (data ?? []).map((l) => ({
       start_date: l.start_date,
-      tenant: (l.profiles as { full_name: string | null } | null)?.full_name ?? "",
+      borrower: (l.profiles as { full_name: string | null } | null)?.full_name ?? "",
       email: (l.profiles as { email: string | null } | null)?.email ?? "",
       principal: l.principal,
       interest_rate: l.interest_rate,
@@ -171,7 +172,7 @@ function ReportsPage() {
     const rows = (data ?? []).map((p) => ({
       due_date: p.due_date,
       paid_date: p.paid_date ?? "",
-      tenant: (p.profiles as { full_name: string | null } | null)?.full_name ?? "",
+      borrower: (p.profiles as { full_name: string | null } | null)?.full_name ?? "",
       amount: p.amount,
       status: p.status,
       method: p.method ?? "",
@@ -182,58 +183,19 @@ function ReportsPage() {
     toast.success(`Exported ${rows.length} EMI rows`);
   }
 
-  async function exportTenants() {
-    const { data: roles } = await supabase.from("user_roles").select("user_id").eq("role", "tenant");
-    const ids = (roles ?? []).map((r) => r.user_id);
-    if (ids.length === 0) return toast.error("No tenants");
-    const [{ data: profiles }, { data: leases }] = await Promise.all([
-      supabase.from("profiles").select("*").in("id", ids),
-      supabase
-        .from("leases")
-        .select("tenant_id, monthly_rent, security_deposit, start_date, status, rooms(room_number)")
-        .in("tenant_id", ids)
-        .eq("status", "active"),
-    ]);
-    const leaseByTenant = new Map<string, { room: string; rent: number; deposit: number; start: string }>();
-    (leases ?? []).forEach((l) =>
-      leaseByTenant.set(l.tenant_id, {
-        room: (l.rooms as { room_number: string } | null)?.room_number ?? "",
-        rent: Number(l.monthly_rent),
-        deposit: Number(l.security_deposit),
-        start: l.start_date,
-      }),
-    );
-    const rows = (profiles ?? []).map((p) => {
-      const l = leaseByTenant.get(p.id);
-      return {
-        name: p.full_name ?? "",
-        email: p.email ?? "",
-        phone: p.phone ?? "",
-        occupation: p.occupation ?? "",
-        address: p.address ?? "",
-        current_room: l?.room ?? "",
-        monthly_rent: l?.rent ?? "",
-        security_deposit: l?.deposit ?? "",
-        lease_start: l?.start ?? "",
-      };
-    });
-    downloadCsv(`tenants_${defaultTo}.csv`, rows);
-    toast.success(`Exported ${rows.length} tenants`);
-  }
-
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Reports & Exports</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Summarised metrics for a date range and one-click CSV exports.
+          Summarised metrics for property sales and loan portfolios with one-click CSV exports.
         </p>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>Date range</CardTitle>
-          <CardDescription>Applies to rent, EMI and summary views below.</CardDescription>
+          <CardDescription>Applies to EMI and loan summary views below.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap items-end gap-3">
@@ -274,16 +236,14 @@ function ReportsPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <IndianRupee className="h-5 w-5 text-primary" />
-                <CardTitle>Rent</CardTitle>
+                <FileSpreadsheet className="h-5 w-5 text-primary" />
+                <CardTitle>Property Inventory</CardTitle>
               </div>
-              <CardDescription>Collection performance in the selected range.</CardDescription>
+              <CardDescription>Overview of registered sale properties & galas.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Row label="Billed" value={inr(summary.rentBilled)} />
-              <Row label="Collected" value={inr(summary.rentCollected)} tone="ok" />
-              <Row label="Pending" value={inr(summary.rentPending)} tone="warn" />
-              <Progress pct={rentPct} label={`${rentPct}% collected`} />
+              <Row label="Total Sale Properties" value={String(summary.totalProperties)} />
+              <Row label="Total Commercial Galas" value={String(summary.totalGalas)} />
             </CardContent>
           </Card>
 
@@ -291,9 +251,9 @@ function ReportsPage() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Landmark className="h-5 w-5 text-primary" />
-                <CardTitle>Loans</CardTitle>
+                <CardTitle>Loans & EMIs</CardTitle>
               </div>
-              <CardDescription>EMI collection and portfolio overview.</CardDescription>
+              <CardDescription>EMI collection and loan portfolio overview.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <Row label="EMI billed" value={inr(summary.emiBilled)} />
@@ -319,10 +279,16 @@ function ReportsPage() {
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <ExportButton
-            icon={<IndianRupee className="h-4 w-4" />}
-            title="Rent payments"
-            subtitle="Filtered by selected date range"
-            onClick={exportRent}
+            icon={<FileSpreadsheet className="h-4 w-4" />}
+            title="Properties Directory"
+            subtitle="Full property catalog"
+            onClick={exportProperties}
+          />
+          <ExportButton
+            icon={<FileSpreadsheet className="h-4 w-4" />}
+            title="Galas Directory"
+            subtitle="Commercial galas catalog"
+            onClick={exportGalas}
           />
           <ExportButton
             icon={<Landmark className="h-4 w-4" />}
@@ -335,12 +301,6 @@ function ReportsPage() {
             title="Loans (all)"
             subtitle="Full loan portfolio"
             onClick={exportLoans}
-          />
-          <ExportButton
-            icon={<Users className="h-4 w-4" />}
-            title="Tenants directory"
-            subtitle="Profiles with active lease info"
-            onClick={exportTenants}
           />
         </CardContent>
       </Card>

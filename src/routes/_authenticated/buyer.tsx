@@ -142,6 +142,11 @@ function BuyerPortal() {
         due_date: string;
         status: string;
         installment_no: number | null;
+        principal_component?: number | null;
+        interest_component?: number | null;
+        paid_date?: string | null;
+        method?: string | null;
+        reference?: string | null;
       }[];
     },
   });

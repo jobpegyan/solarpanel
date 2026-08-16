@@ -380,7 +380,7 @@ export function UserLoanApplySection() {
                       </Badge>
                     </div>
 
-                    {lastPaidEmi ? (
+                    {lastPaidEmi && lastPaidEmi.paid_date ? (
                       <div className="rounded-md bg-emerald-50 dark:bg-emerald-500/10 p-2 text-xs text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
                         <span>Last EMI Paid Date:</span>
                         <strong className="font-semibold">

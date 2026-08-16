@@ -103,6 +103,9 @@ interface LoanRow {
   paid_total: number;
   pending_total: number;
   overdue_count: number;
+  last_paid_date: string | null;
+  last_paid_method: string | null;
+  last_paid_ref: string | null;
 }
 
 // computeEmi comes from loan-utils now.
@@ -128,20 +131,40 @@ function LoansPage() {
       const ids = (loans ?? []).map((l) => l.id);
       const paymentsByLoan = new Map<
         string,
-        { paid: number; pending: number; overdue: number }
+        {
+          paid: number;
+          pending: number;
+          overdue: number;
+          last_paid_date: string | null;
+          last_paid_method: string | null;
+          last_paid_ref: string | null;
+        }
       >();
       if (ids.length > 0) {
         const { data: pays } = await supabase
           .from("loan_payments")
-          .select("loan_id, amount, status, due_date")
+          .select("loan_id, amount, status, due_date, paid_date, method, reference")
           .in("loan_id", ids);
         const today = new Date().toISOString().slice(0, 10);
         (pays ?? []).forEach((p) => {
           const cur =
-            paymentsByLoan.get(p.loan_id) ?? { paid: 0, pending: 0, overdue: 0 };
+            paymentsByLoan.get(p.loan_id) ?? {
+              paid: 0,
+              pending: 0,
+              overdue: 0,
+              last_paid_date: null,
+              last_paid_method: null,
+              last_paid_ref: null,
+            };
           const amt = Number(p.amount);
-          if (p.status === "paid") cur.paid += amt;
-          else {
+          if (p.status === "paid") {
+            cur.paid += amt;
+            if (p.paid_date && (!cur.last_paid_date || p.paid_date > cur.last_paid_date)) {
+              cur.last_paid_date = p.paid_date;
+              cur.last_paid_method = p.method ?? null;
+              cur.last_paid_ref = p.reference ?? null;
+            }
+          } else {
             cur.pending += amt;
             if (p.due_date < today) cur.overdue += 1;
           }
@@ -150,7 +173,14 @@ function LoansPage() {
       }
 
       return (loans ?? []).map((l) => {
-        const stats = paymentsByLoan.get(l.id) ?? { paid: 0, pending: 0, overdue: 0 };
+        const stats = paymentsByLoan.get(l.id) ?? {
+          paid: 0,
+          pending: 0,
+          overdue: 0,
+          last_paid_date: null,
+          last_paid_method: null,
+          last_paid_ref: null,
+        };
         const name =
           ((l.profiles as { full_name: string | null } | null)?.full_name) ?? "—";
         return {
@@ -167,6 +197,9 @@ function LoansPage() {
           paid_total: stats.paid,
           pending_total: stats.pending,
           overdue_count: stats.overdue,
+          last_paid_date: stats.last_paid_date,
+          last_paid_method: stats.last_paid_method,
+          last_paid_ref: stats.last_paid_ref,
         } as LoanRow;
       });
     },
@@ -366,11 +399,12 @@ function LoansPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tenant</TableHead>
+                  <TableHead>Borrower</TableHead>
                   <TableHead>Principal</TableHead>
                   <TableHead>Rate</TableHead>
                   <TableHead>Tenure</TableHead>
                   <TableHead>EMI</TableHead>
+                  <TableHead>Last EMI Paid</TableHead>
                   <TableHead>Progress</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead></TableHead>
@@ -379,14 +413,14 @@ function LoansPage() {
               <TableBody>
                 {isLoading && (
                   <TableRow>
-                    <TableCell colSpan={8} className="py-10 text-center">
+                    <TableCell colSpan={9} className="py-10 text-center">
                       <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />
                     </TableCell>
                   </TableRow>
                 )}
                 {!isLoading && filtered.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={8} className="py-16 text-center">
+                    <TableCell colSpan={9} className="py-16 text-center">
                       <Landmark className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
                       <p className="text-sm text-muted-foreground">
                         {(data ?? []).length === 0
@@ -415,6 +449,23 @@ function LoansPage() {
                         {l.tenure_months} mo
                       </TableCell>
                       <TableCell>{inr(l.emi_amount)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+                        {l.last_paid_date ? (
+                          <div>
+                            <span className="font-medium text-foreground">
+                              {new Date(l.last_paid_date).toLocaleDateString("en-IN")}
+                            </span>
+                            {l.last_paid_method && (
+                              <div className="text-[11px] text-muted-foreground">
+                                via {l.last_paid_method.toUpperCase()}{" "}
+                                {l.last_paid_ref ? `(${l.last_paid_ref})` : ""}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="italic text-muted-foreground">No payments yet</span>
+                        )}
+                      </TableCell>
                       <TableCell className="min-w-[140px]">
                         <div className="flex items-center gap-2">
                           <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
@@ -1131,18 +1182,32 @@ function LoanDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-5xl">
         <DialogHeader>
-          <DialogTitle>{loan?.tenant_name} — Loan details</DialogTitle>
+          <DialogTitle>{loan?.tenant_name} — Loan Details &amp; EMI Ledger</DialogTitle>
           <DialogDescription>
             {loan && (
-              <>
-                {inr(loan.principal)} at {loan.interest_rate}% for{" "}
-                {loan.tenure_months} months · EMI {inr(loan.emi_amount)}
-                {loanFull?.interest_method && ` · ${loanFull.interest_method}`}
-                {" · Outstanding "}
-                <strong>{inr(outstanding)}</strong>
-              </>
+              <div className="mt-1 space-y-1">
+                <div>
+                  {inr(loan.principal)} at {loan.interest_rate}% for{" "}
+                  {loan.tenure_months} months · EMI {inr(loan.emi_amount)}
+                  {loanFull?.interest_method && ` · ${loanFull.interest_method}`}
+                  {" · Outstanding "}
+                  <strong>{inr(outstanding)}</strong>
+                </div>
+                {loan.last_paid_date ? (
+                  <div className="inline-flex items-center gap-1.5 rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                    <span>Last EMI Paid Date:</span>
+                    <strong>{new Date(loan.last_paid_date).toLocaleDateString("en-IN")}</strong>
+                    {loan.last_paid_method && <span>via {loan.last_paid_method.toUpperCase()}</span>}
+                    {loan.last_paid_ref && <span>(Ref: {loan.last_paid_ref})</span>}
+                  </div>
+                ) : (
+                  <div className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-0.5 text-xs text-muted-foreground">
+                    No EMI paid yet
+                  </div>
+                )}
+              </div>
             )}
           </DialogDescription>
         </DialogHeader>
@@ -1152,20 +1217,22 @@ function LoanDetailDialog({
             <TableHeader>
               <TableRow>
                 <TableHead>#</TableHead>
-                <TableHead>Due</TableHead>
+                <TableHead>Due Date</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>EMI</TableHead>
                 <TableHead>Principal</TableHead>
                 <TableHead>Interest</TableHead>
                 <TableHead>Penalty</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Paid Date</TableHead>
+                <TableHead>Method &amp; Ref</TableHead>
                 <TableHead className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading && (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-8 text-center">
+                  <TableCell colSpan={11} className="py-8 text-center">
                     <Loader2 className="mx-auto h-4 w-4 animate-spin text-muted-foreground" />
                   </TableCell>
                 </TableRow>
@@ -1188,7 +1255,7 @@ function LoanDetailDialog({
                     <TableCell className="text-xs capitalize text-muted-foreground">
                       {type}
                     </TableCell>
-                    <TableCell>{inr(Number(p.amount))}</TableCell>
+                    <TableCell className="font-semibold">{inr(Number(p.amount))}</TableCell>
                     <TableCell className="text-muted-foreground">
                       {inr(Number(p.principal_component ?? 0))}
                     </TableCell>
@@ -1198,7 +1265,7 @@ function LoanDetailDialog({
                     <TableCell
                       className={
                         Number(p.penalty_amount ?? 0) > 0
-                          ? "text-red-600 dark:text-red-400"
+                          ? "text-red-600 dark:text-red-400 font-medium"
                           : "text-muted-foreground"
                       }
                     >
@@ -1219,34 +1286,62 @@ function LoanDetailDialog({
                         </Badge>
                       )}
                     </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs">
+                      {p.paid_date ? (
+                        <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                          {new Date(p.paid_date).toLocaleDateString("en-IN")}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {p.method ? (
+                        <span>
+                          <span className="uppercase font-medium text-foreground">{p.method}</span>
+                          {p.reference ? ` (${p.reference})` : ""}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
                     <TableCell className="text-right">
                       {p.status !== "paid" && type === "emi" && (
                         <>
                           {isRow ? (
                             <div className="flex flex-wrap items-center justify-end gap-2">
-                              <Input
-                                type="date"
-                                className="h-8 w-[130px]"
-                                value={paidDate}
-                                onChange={(e) => setPaidDate(e.target.value)}
-                              />
-                              <Select value={method} onValueChange={setMethod}>
-                                <SelectTrigger className="h-8 w-[100px]">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="cash">Cash</SelectItem>
-                                  <SelectItem value="upi">UPI</SelectItem>
-                                  <SelectItem value="bank_transfer">Bank</SelectItem>
-                                  <SelectItem value="cheque">Cheque</SelectItem>
-                                </SelectContent>
-                              </Select>
-                              <Input
-                                className="h-8 w-[90px]"
-                                placeholder="Ref"
-                                value={reference}
-                                onChange={(e) => setReference(e.target.value)}
-                              />
+                              <div className="flex flex-col items-start text-left">
+                                <span className="text-[10px] text-muted-foreground">Paid Date</span>
+                                <Input
+                                  type="date"
+                                  className="h-8 w-[130px]"
+                                  value={paidDate}
+                                  onChange={(e) => setPaidDate(e.target.value)}
+                                />
+                              </div>
+                              <div className="flex flex-col items-start text-left">
+                                <span className="text-[10px] text-muted-foreground">Method</span>
+                                <Select value={method} onValueChange={setMethod}>
+                                  <SelectTrigger className="h-8 w-[100px]">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="cash">Cash</SelectItem>
+                                    <SelectItem value="upi">UPI</SelectItem>
+                                    <SelectItem value="bank_transfer">Bank</SelectItem>
+                                    <SelectItem value="cheque">Cheque</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              <div className="flex flex-col items-start text-left">
+                                <span className="text-[10px] text-muted-foreground">Ref / UTR</span>
+                                <Input
+                                  className="h-8 w-[100px]"
+                                  placeholder="Ref #"
+                                  value={reference}
+                                  onChange={(e) => setReference(e.target.value)}
+                                />
+                              </div>
                               <Button
                                 size="sm"
                                 onClick={() =>
@@ -1270,12 +1365,13 @@ function LoanDetailDialog({
                           ) : (
                             <Button
                               size="sm"
+                              variant="outline"
                               onClick={() => {
                                 setPayingId(p.id);
-                                setReference("");
+                                setPaidDate(new Date().toISOString().slice(0, 10));
                               }}
                             >
-                              Mark paid
+                              Record Payment
                             </Button>
                           )}
                         </>

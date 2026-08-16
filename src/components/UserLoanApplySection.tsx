@@ -65,6 +65,7 @@ export function UserLoanApplySection() {
 
   // Payment dialog state
   const [payEmi, setPayEmi] = useState<any | null>(null);
+  const [payDate, setPayDate] = useState(new Date().toISOString().slice(0, 10));
   const [payMethod, setPayMethod] = useState("UPI");
   const [payRef, setPayRef] = useState("");
   const [paying, setPaying] = useState(false);
@@ -199,12 +200,11 @@ export function UserLoanApplySection() {
   async function handlePayEmiSubmit() {
     if (!payEmi) return;
     setPaying(true);
-    const today = new Date().toISOString().slice(0, 10);
     const { error } = await supabase
       .from("loan_payments")
       .update({
         status: "paid",
-        paid_date: today,
+        paid_date: payDate,
         method: payMethod,
         reference: payRef.trim() || null,
       })
@@ -363,7 +363,8 @@ export function UserLoanApplySection() {
               activeLoans.map((loan) => {
                 const loanEmis = userEmis.filter((e) => e.loan_id === loan.id);
                 const nextEmi = loanEmis.find((e) => e.status !== "paid");
-                const paidCount = loanEmis.filter((e) => e.status === "paid").length;
+                const paidEmis = loanEmis.filter((e) => e.status === "paid" && e.paid_date);
+                const lastPaidEmi = paidEmis.length > 0 ? paidEmis[paidEmis.length - 1] : null;
 
                 return (
                   <div key={loan.id} className="rounded-lg border border-border p-3 space-y-2">
@@ -379,14 +380,31 @@ export function UserLoanApplySection() {
                       </Badge>
                     </div>
 
+                    {lastPaidEmi ? (
+                      <div className="rounded-md bg-emerald-50 dark:bg-emerald-500/10 p-2 text-xs text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
+                        <span>Last EMI Paid Date:</span>
+                        <strong className="font-semibold">
+                          {new Date(lastPaidEmi.paid_date).toLocaleDateString("en-IN")}{" "}
+                          {lastPaidEmi.method ? `via ${lastPaidEmi.method.toUpperCase()}` : ""}
+                        </strong>
+                      </div>
+                    ) : (
+                      <div className="rounded-md bg-secondary/50 p-2 text-xs text-muted-foreground">
+                        Last EMI Paid: No payments recorded yet
+                      </div>
+                    )}
+
                     <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/60">
-                      <span>Progress: {paidCount} / {loan.tenure_months} EMIs paid</span>
+                      <span>Progress: {paidEmis.length} / {loan.tenure_months} EMIs paid</span>
                       {nextEmi && (
                         <Button
                           size="sm"
                           variant="outline"
                           className="h-7 text-xs"
-                          onClick={() => setPayEmi(nextEmi)}
+                          onClick={() => {
+                            setPayEmi(nextEmi);
+                            setPayDate(new Date().toISOString().slice(0, 10));
+                          }}
                         >
                           Pay Next EMI ({inr(nextEmi.amount)})
                         </Button>
@@ -529,6 +547,16 @@ export function UserLoanApplySection() {
             <div className="rounded-lg border border-border p-3 text-center">
               <span className="text-xs text-muted-foreground">EMI Amount</span>
               <p className="text-2xl font-bold text-primary">{inr(payEmi?.amount ?? 0)}</p>
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="pay-date">Payment Date</Label>
+              <Input
+                id="pay-date"
+                type="date"
+                value={payDate}
+                onChange={(e) => setPayDate(e.target.value)}
+              />
             </div>
 
             <div className="space-y-1">

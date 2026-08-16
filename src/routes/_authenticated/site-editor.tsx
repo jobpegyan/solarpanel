@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Save, Upload, X } from "lucide-react";
+import { Loader2, Save, Upload, X, Plus, Trash2, Image as ImageIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -290,6 +290,16 @@ function SiteEditorPage() {
         </div>
       </section>
 
+      {/* Landing Page Image Gallery Manager */}
+      <GalleryManagerSection
+        images={form.gallery_images ?? []}
+        onChange={(nextImages) => {
+          const next = { ...form, gallery_images: nextImages };
+          setForm(next);
+          void save(next);
+        }}
+      />
+
       {GROUPS.map((group) => (
         <section
           key={group.title}
@@ -334,6 +344,177 @@ function SiteEditorPage() {
             <Save className="mr-2 h-4 w-4" />
           )}
           Save changes
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function GalleryManagerSection({
+  images,
+  onChange,
+}: {
+  images: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [newUrl, setNewUrl] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  async function handleFilesUpload(files: FileList) {
+    const validFiles = Array.from(files).filter(
+      (f) => f.size <= 10 * 1024 * 1024,
+    );
+    if (validFiles.length === 0) {
+      toast.error("Please select images under 10MB each");
+      return;
+    }
+
+    setUploading(true);
+    const newPaths: string[] = [];
+    try {
+      for (const file of validFiles) {
+        const ext = file.name.split(".").pop() ?? "jpg";
+        const path = `landing/gallery-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const { error } = await supabase.storage
+          .from("site-assets")
+          .upload(path, file, { upsert: true, contentType: file.type });
+        if (error) throw error;
+        newPaths.push(path);
+      }
+      onChange([...images, ...newPaths]);
+      toast.success(`${newPaths.length} image(s) added to gallery`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  function handleAddUrl() {
+    if (!newUrl.trim()) return;
+    onChange([...images, newUrl.trim()]);
+    setNewUrl("");
+    toast.success("Image URL added to gallery");
+  }
+
+  function handleRemove(index: number) {
+    const next = [...images];
+    next.splice(index, 1);
+    onChange(next);
+  }
+
+  return (
+    <section className="mt-6 rounded-xl border border-border bg-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold flex items-center gap-2">
+            <ImageIcon className="h-4 w-4 text-primary" />
+            Landing Page Image Gallery
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Add photos of properties, galas, and key highlights to feature on the website.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              if (e.target.files && e.target.files.length > 0) {
+                void handleFilesUpload(e.target.files);
+              }
+            }}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => inputRef.current?.click()}
+            disabled={uploading}
+            className="gap-2"
+          >
+            {uploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Plus className="h-4 w-4" />
+            )}
+            Upload Images
+          </Button>
+        </div>
+      </div>
+
+      {/* URL Add Box */}
+      <div className="mt-4 flex max-w-md items-center gap-2">
+        <Input
+          placeholder="Paste image URL (https://...)"
+          value={newUrl}
+          onChange={(e) => setNewUrl(e.target.value)}
+          className="h-8 text-xs"
+        />
+        <Button size="sm" variant="secondary" onClick={handleAddUrl} className="h-8 text-xs whitespace-nowrap">
+          Add URL
+        </Button>
+      </div>
+
+      {/* Image Grid */}
+      <div className="mt-5">
+        {images.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
+            No gallery images added yet. Click "Upload Images" or paste a URL above.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+            {images.map((path, idx) => (
+              <GalleryItemPreview
+                key={`${path}-${idx}`}
+                path={path}
+                index={idx}
+                onRemove={() => handleRemove(idx)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function GalleryItemPreview({
+  path,
+  index,
+  onRemove,
+}: {
+  path: string;
+  index: number;
+  onRemove: () => void;
+}) {
+  const url = useSiteImage(path);
+  return (
+    <div className="group relative aspect-video overflow-hidden rounded-lg border border-border bg-secondary/30">
+      {url ? (
+        <img
+          src={url}
+          alt={`Gallery image ${index + 1}`}
+          className="h-full w-full object-cover transition-transform group-hover:scale-105"
+        />
+      ) : (
+        <div className="grid h-full place-items-center text-xs text-muted-foreground">
+          Loading...
+        </div>
+      )}
+      <div className="absolute inset-0 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 flex items-center justify-center gap-2">
+        <Button
+          size="icon"
+          variant="destructive"
+          className="h-7 w-7"
+          title="Delete Image"
+          onClick={onRemove}
+        >
+          <Trash2 className="h-3.5 w-3.5" />
         </Button>
       </div>
     </div>

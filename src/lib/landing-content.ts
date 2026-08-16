@@ -69,6 +69,7 @@ export interface LandingContent {
   cta_band_button: string;
 
   footer_tagline: string;
+  gallery_images: string[];
 }
 
 export const DEFAULT_LANDING_CONTENT: LandingContent = {
@@ -141,15 +142,23 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
 
   footer_tagline:
     "Rent, deposits, documents and private loans — managed in one clean dashboard.",
+  gallery_images: [],
 };
 
 export const LANDING_CONTENT_KEY = "landing_content";
 
 export function mergeLandingContent(value: unknown): LandingContent {
   if (!value || typeof value !== "object") return DEFAULT_LANDING_CONTENT;
-  const out = { ...DEFAULT_LANDING_CONTENT } as Record<string, string>;
-  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (k in out && typeof v === "string") out[k] = v;
+  const raw = value as Record<string, unknown>;
+  const out = { ...DEFAULT_LANDING_CONTENT };
+  for (const [k, v] of Object.entries(raw)) {
+    if (k in out) {
+      if (k === "gallery_images" && Array.isArray(v)) {
+        out.gallery_images = v.filter((item): item is string => typeof item === "string");
+      } else if (typeof v === "string") {
+        (out as any)[k] = v;
+      }
+    }
   }
-  return out as unknown as LandingContent;
+  return out;
 }

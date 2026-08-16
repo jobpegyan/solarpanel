@@ -141,6 +141,7 @@ function LandingPage() {
         <Features />
         <HowItWorks />
         <ScreenshotShowcase />
+        <LandingImageGallery />
         <Benefits />
         <LoanCalculator />
         
@@ -1441,6 +1442,95 @@ function SectionHeader({
       {description && (
         <p className="mt-4 text-base text-muted-foreground">{description}</p>
       )}
+    </div>
+  );
+}
+
+/* ------------------------- Landing Image Gallery ------------------------- */
+
+function LandingImageGallery() {
+  const c = useLandingContent();
+  const images = c.gallery_images ?? [];
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  if (images.length === 0) return null;
+
+  return (
+    <section className="relative bg-secondary/20 py-20 border-y border-border/50">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SectionHeader
+          eyebrow="Gallery"
+          title="Property & Project Highlights"
+          description="Explore high resolution photos of our premier residential homes, commercial galas and developed plots."
+        />
+
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {images.map((img, idx) => (
+            <LandingGalleryCard
+              key={`${img}-${idx}`}
+              path={img}
+              index={idx}
+              onClick={(url) => setSelectedImage(url)}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Lightbox Modal */}
+      {selectedImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-xl bg-card border border-border p-2">
+            <img
+              src={selectedImage}
+              alt="Gallery preview"
+              className="max-h-[80vh] w-full object-contain rounded-lg"
+            />
+            <button
+              onClick={() => setSelectedImage(null)}
+              className="absolute top-4 right-4 rounded-full bg-black/60 p-2 text-white hover:bg-black/80 transition"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function LandingGalleryCard({
+  path,
+  index,
+  onClick,
+}: {
+  path: string;
+  index: number;
+  onClick: (url: string) => void;
+}) {
+  const url = useSiteImage(path);
+  if (!url) return null;
+
+  return (
+    <div
+      onClick={() => onClick(url)}
+      className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border/80 bg-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+    >
+      <div className="aspect-[4/3] w-full overflow-hidden">
+        <img
+          src={url}
+          alt={`Highlight ${index + 1}`}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4">
+        <span className="text-sm font-medium text-white flex items-center gap-1.5">
+          <Sparkles className="h-4 w-4 text-primary" />
+          Click to view full image
+        </span>
+      </div>
     </div>
   );
 }

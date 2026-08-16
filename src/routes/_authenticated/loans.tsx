@@ -42,6 +42,7 @@ import {
   ShieldCheck,
   XCircle,
   Zap,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -116,6 +117,7 @@ function LoansPage() {
   const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [detailLoan, setDetailLoan] = useState<LoanRow | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<LoanRow | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["loans"],
@@ -326,6 +328,29 @@ function LoansPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const deleteLoan = useMutation({
+    mutationFn: async (loanId: string) => {
+      const { error: pErr } = await supabase
+        .from("loan_payments")
+        .delete()
+        .eq("loan_id", loanId);
+      if (pErr) throw pErr;
+
+      const { error: lErr } = await supabase
+        .from("loans")
+        .delete()
+        .eq("id", loanId);
+      if (lErr) throw lErr;
+    },
+    onSuccess: () => {
+      toast.success("Loan account deleted successfully!");
+      qc.invalidateQueries({ queryKey: ["loans"] });
+      qc.invalidateQueries({ queryKey: ["admin", "stats"] });
+      setDeleteTarget(null);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -487,13 +512,27 @@ function LoansPage() {
                         <LoanStatusBadge status={l.status} />
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setDetailLoan(l)}
-                        >
-                          Details <ChevronRight className="ml-1 h-4 w-4" />
-                        </Button>
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setDetailLoan(l)}
+                          >
+                            Details <ChevronRight className="ml-1 h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+                            title="Delete loan account"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteTarget(l);
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -513,7 +552,44 @@ function LoansPage() {
       <LoanDetailDialog
         loan={detailLoan}
         onClose={() => setDetailLoan(null)}
+        onDeleteRequest={(l) => {
+          setDetailLoan(null);
+          setDeleteTarget(l);
+        }}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600">
+              <Trash2 className="h-5 w-5" />
+              Delete Loan Account
+            </DialogTitle>
+            <DialogDescription className="pt-2 text-sm text-foreground">
+              Are you sure you want to permanently delete the loan account for{" "}
+              <strong>{deleteTarget?.tenant_name}</strong> ({inr(deleteTarget?.principal ?? 0)})?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-md border border-red-200 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300">
+            <strong>Warning:</strong> All EMI payment schedules ({deleteTarget?.tenure_months} months) and payment records associated with this loan will be permanently deleted from the database.
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteTarget && deleteLoan.mutate(deleteTarget.id)}
+              disabled={deleteLoan.isPending}
+              className="gap-2"
+            >
+              {deleteLoan.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              Delete Permanently
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -845,9 +921,11 @@ function CreateLoanDialog({
 function LoanDetailDialog({
   loan,
   onClose,
+  onDeleteRequest,
 }: {
   loan: LoanRow | null;
   onClose: () => void;
+  onDeleteRequest?: (loan: LoanRow) => void;
 }) {
   const qc = useQueryClient();
   const open = !!loan;
@@ -1429,6 +1507,16 @@ function LoanDetailDialog({
                 disabled={closeLoan.isPending}
               >
                 Close loan
+              </Button>
+            )}
+            {loan && onDeleteRequest && (
+              <Button
+                variant="destructive"
+                size="sm"
+                className="gap-1.5"
+                onClick={() => onDeleteRequest(loan)}
+              >
+                <Trash2 className="h-4 w-4" /> Delete Loan Account
               </Button>
             )}
           </div>

@@ -235,9 +235,9 @@ export function UserLoanApplySection() {
                 <Landmark className="h-6 w-6" />
               </div>
               <div>
-                <CardTitle className="text-xl">Property & Home Loans</CardTitle>
+                <CardTitle className="text-xl">प्रॉपर्टी और होम लोन (Home Loans &amp; Financing)</CardTitle>
                 <CardDescription>
-                  Easy financing for Homes, Plots, and Galas with flexible monthly EMIs.
+                  घर, प्लॉट और कमर्शियल गाला की आसान मासिक किश्तों (EMI) पर वित्तपोषण प्राप्त करें।
                 </CardDescription>
               </div>
             </div>
@@ -247,26 +247,26 @@ export function UserLoanApplySection() {
               disabled={!uid}
             >
               <Plus className="h-4 w-4" />
-              Apply for Loan
+              लोन के लिए आवेदन करें
             </Button>
           </div>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-lg border border-border bg-card p-3">
-              <span className="text-xs text-muted-foreground">Max Loan Eligibility</span>
+              <span className="text-xs text-muted-foreground">अधिकतम लोन पात्रता</span>
               <p className="mt-1 text-lg font-semibold text-foreground">{inr(config.max_amount)}</p>
             </div>
             <div className="rounded-lg border border-border bg-card p-3">
-              <span className="text-xs text-muted-foreground">Interest Rate</span>
+              <span className="text-xs text-muted-foreground">ब्याज दर</span>
               <p className="mt-1 text-lg font-semibold text-foreground">
-                {config.default_interest_rate}% p.a. ({config.default_interest_method})
+                {config.default_interest_rate}% प्रति वर्ष ({config.default_interest_method === "reducing" ? "घटती दर" : "फ्लैट दर"})
               </p>
             </div>
             <div className="rounded-lg border border-border bg-card p-3">
-              <span className="text-xs text-muted-foreground">Max Tenure</span>
+              <span className="text-xs text-muted-foreground">अधिकतम लोन अवधि</span>
               <p className="mt-1 text-lg font-semibold text-foreground">
-                Up to {config.max_tenure_months} Months
+                {config.max_tenure_months} महीने तक
               </p>
             </div>
           </div>
@@ -281,18 +281,18 @@ export function UserLoanApplySection() {
             <div className="flex items-center justify-between">
               <CardTitle className="text-base flex items-center gap-2">
                 <Clock className="h-4 w-4 text-primary" />
-                My Loan Applications
+                मेरे लोन आवेदन (My Applications)
               </CardTitle>
-              <Badge variant="outline">{applications.length} submitted</Badge>
+              <Badge variant="outline">{applications.length} जमा किए गए</Badge>
             </div>
             <CardDescription>
-              Track approval status of your submitted loan applications.
+              अपने जमा किए गए लोन आवेदनों की स्वीकृति स्थिति देखें।
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {applications.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                No loan applications submitted yet. Click "Apply for Loan" to get started.
+                अभी तक कोई लोन आवेदन जमा नहीं किया गया है। लोन के लिए "आवेदन करें" पर क्लिक करें।
               </p>
             ) : (
               applications.map((app) => (
@@ -303,35 +303,35 @@ export function UserLoanApplySection() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-semibold">{inr(app.amount)}</span>
-                      <span className="text-xs text-muted-foreground">({app.tenure_months} mos)</span>
+                      <span className="text-xs text-muted-foreground">({app.tenure_months} महीने)</span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">{app.purpose}</p>
                     <p className="text-[11px] text-muted-foreground/80 mt-1">
-                      Applied on {new Date(app.created_at).toLocaleDateString()}
+                      आवेदन तिथि: {new Date(app.created_at).toLocaleDateString("hi-IN")}
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     {app.status === "pending" && (
                       <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 dark:bg-amber-500/20 dark:text-amber-400">
                         <Clock className="mr-1 h-3 w-3" />
-                        Pending Approval
+                        स्वीकृति हेतु लंबित (Pending)
                       </Badge>
                     )}
                     {app.status === "approved" && (
                       <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/20 dark:text-emerald-400">
                         <CheckCircle2 className="mr-1 h-3 w-3" />
-                        Approved & Active
+                        स्वीकृत एवं सक्रिय (Approved)
                       </Badge>
                     )}
                     {app.status === "rejected" && (
                       <Badge className="bg-red-100 text-red-700 hover:bg-red-100 dark:bg-red-500/20 dark:text-red-400">
                         <XCircle className="mr-1 h-3 w-3" />
-                        Rejected
+                        अस्वीकृत (Rejected)
                       </Badge>
                     )}
                     {app.admin_note && (
                       <span className="text-[11px] italic text-muted-foreground">
-                        Note: {app.admin_note}
+                        टिप्पणी: {app.admin_note}
                       </span>
                     )}
                   </div>
@@ -347,18 +347,18 @@ export function UserLoanApplySection() {
             <div className="flex items-center justify-between">
               <CardTitle className="text-base flex items-center gap-2">
                 <IndianRupee className="h-4 w-4 text-primary" />
-                Active Loans & EMIs
+                सक्रिय लोन और EMI किश्तें
               </CardTitle>
-              <Badge variant="outline">{activeLoans.length} active</Badge>
+              <Badge variant="outline">{activeLoans.length} सक्रिय</Badge>
             </div>
             <CardDescription>
-              View your active loan schedule and pay monthly EMIs.
+              अपनी लोन तालिका देखें और मासिक EMI का भुगतान करें।
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {activeLoans.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                No active loans currently. Approved loans will appear here with EMI schedules.
+                वर्तमान में कोई सक्रिय लोन नहीं है। स्वीकृत लोन यहाँ दिखाई देंगे।
               </p>
             ) : (
               activeLoans.map((loan) => {
@@ -371,32 +371,32 @@ export function UserLoanApplySection() {
                   <div key={loan.id} className="rounded-lg border border-border p-3 space-y-2">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-semibold text-sm">{inr(loan.principal)} Loan</p>
+                        <p className="font-semibold text-sm">{inr(loan.principal)} लोन खाते</p>
                         <p className="text-xs text-muted-foreground">
-                          EMI: {inr(loan.emi_amount)}/mo · {loan.tenure_months} months
+                          EMI: {inr(loan.emi_amount)}/माह · {loan.tenure_months} महीने
                         </p>
                       </div>
                       <Badge variant="secondary" className="capitalize">
-                        {loan.status}
+                        {loan.status === "active" ? "सक्रिय" : loan.status}
                       </Badge>
                     </div>
 
                     {lastPaidEmi && lastPaidEmi.paid_date ? (
                       <div className="rounded-md bg-emerald-50 dark:bg-emerald-500/10 p-2 text-xs text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
-                        <span>Last EMI Paid Date:</span>
+                        <span>अंतिम किश्त भुगतान तिथि:</span>
                         <strong className="font-semibold">
-                          {new Date(lastPaidEmi.paid_date).toLocaleDateString("en-IN")}{" "}
-                          {lastPaidEmi.method ? `via ${lastPaidEmi.method.toUpperCase()}` : ""}
+                          {new Date(lastPaidEmi.paid_date).toLocaleDateString("hi-IN")}{" "}
+                          {lastPaidEmi.method ? `द्वारा ${lastPaidEmi.method.toUpperCase()}` : ""}
                         </strong>
                       </div>
                     ) : (
                       <div className="rounded-md bg-secondary/50 p-2 text-xs text-muted-foreground">
-                        Last EMI Paid: No payments recorded yet
+                        अंतिम किश्त: अभी तक कोई किश्त भुगतान दर्ज नहीं हुआ
                       </div>
                     )}
 
                     <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/60">
-                      <span>Progress: {paidEmis.length} / {loan.tenure_months} EMIs paid</span>
+                      <span>प्रगति: {paidEmis.length} / {loan.tenure_months} किश्तें जमा</span>
                       <div className="flex items-center gap-2">
                         <Button
                           size="sm"
@@ -404,7 +404,7 @@ export function UserLoanApplySection() {
                           className="h-7 text-xs"
                           onClick={() => setExpandedLoanId(expandedLoanId === loan.id ? null : loan.id)}
                         >
-                          {expandedLoanId === loan.id ? "Hide EMI Schedule" : `View EMI Schedule (${loanEmis.length})`}
+                          {expandedLoanId === loan.id ? "EMI किश्तें छुपाएं" : `EMI किश्त तालिका देखें (${loanEmis.length})`}
                         </Button>
                         {nextEmi && (
                           <Button
@@ -416,7 +416,7 @@ export function UserLoanApplySection() {
                               setPayDate(new Date().toISOString().slice(0, 10));
                             }}
                           >
-                            Pay Next EMI ({inr(nextEmi.amount)})
+                            अगली किश्त जमा करें ({inr(nextEmi.amount)})
                           </Button>
                         )}
                       </div>
@@ -429,15 +429,15 @@ export function UserLoanApplySection() {
                           <TableHeader>
                             <TableRow className="bg-secondary/40">
                               <TableHead>#</TableHead>
-                              <TableHead>Due Date</TableHead>
-                              <TableHead>Total EMI</TableHead>
-                              <TableHead>Principal</TableHead>
-                              <TableHead>Interest</TableHead>
-                              <TableHead>Penalty</TableHead>
-                              <TableHead>Status</TableHead>
-                              <TableHead>Paid Date</TableHead>
-                              <TableHead>Payment Details</TableHead>
-                              <TableHead className="text-right">Action</TableHead>
+                              <TableHead>नियत तिथि (Due Date)</TableHead>
+                              <TableHead>कुल EMI</TableHead>
+                              <TableHead>मूलधन (Principal)</TableHead>
+                              <TableHead>ब्याज (Interest)</TableHead>
+                              <TableHead>पेनाल्टी</TableHead>
+                              <TableHead>स्थिति</TableHead>
+                              <TableHead>भुगतान तिथि</TableHead>
+                              <TableHead>भुगतान विवरण</TableHead>
+                              <TableHead className="text-right">कार्रवाई</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -528,16 +528,16 @@ export function UserLoanApplySection() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Landmark className="h-5 w-5 text-primary" />
-              Apply for Property Loan
+              होम लोन आवेदन फ़ॉर्म (Apply for Property Loan)
             </DialogTitle>
             <DialogDescription>
-              Submit loan request for admin review and approval.
+              एडमिन समीक्षा और स्वीकृति के लिए अपना लोन आवेदन सबमिट करें।
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="amount">Loan Amount (₹)</Label>
+              <Label htmlFor="amount">वांछित लोन राशि (₹)</Label>
               <Input
                 id="amount"
                 type="number"
@@ -548,12 +548,12 @@ export function UserLoanApplySection() {
                 onChange={(e) => setRequestedAmount(Number(e.target.value) || 0)}
               />
               <p className="text-[11px] text-muted-foreground">
-                Maximum limit: {inr(config.max_amount)}
+                अधिकतम लोन सीमा: {inr(config.max_amount)}
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="tenure">Tenure (Months)</Label>
+              <Label htmlFor="tenure">लोन अवधि (महीने)</Label>
               <Input
                 id="tenure"
                 type="number"
@@ -563,44 +563,44 @@ export function UserLoanApplySection() {
                 onChange={(e) => setRequestedTenure(Number(e.target.value) || 1)}
               />
               <p className="text-[11px] text-muted-foreground">
-                Maximum tenure: {config.max_tenure_months} months
+                अधिकतम लोन अवधि: {config.max_tenure_months} महीने
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="purpose">Loan Purpose</Label>
+              <Label htmlFor="purpose">लोन लेने का उद्देश्य (Purpose)</Label>
               <Textarea
                 id="purpose"
                 rows={2}
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value)}
-                placeholder="e.g. Home purchase, Gala booking deposit, Land installment"
+                placeholder="उदा. घर खरीद, गाला बुकिंग एडवांस, जमीन किश्त"
               />
             </div>
 
             {/* Live EMI Preview Box */}
             <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-2 text-xs">
               <div className="flex justify-between font-medium text-sm text-foreground">
-                <span>Estimated Monthly EMI:</span>
+                <span>अनुमानित मासिक EMI:</span>
                 <span className="text-primary font-bold">{inr(calculatedEmi)}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Total Principal:</span>
+                <span>कुल मूलधन (Principal):</span>
                 <span>{inr(requestedAmount)}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Total Interest ({config.default_interest_rate}% p.a.):</span>
+                <span>कुल अनुमानित ब्याज ({config.default_interest_rate}% p.a.):</span>
                 <span>{inr(totalInterest)}</span>
               </div>
               <div className="flex justify-between text-muted-foreground border-t border-primary/10 pt-1">
-                <span>Total Payable Amount:</span>
+                <span>कुल देय राशि (Total Payable):</span>
                 <span className="font-semibold text-foreground">{inr(totalPayable)}</span>
               </div>
             </div>
 
             {/* Eligibility Checklist */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Eligibility Verification:</Label>
+              <Label className="text-xs font-semibold">पात्रता जांच (Eligibility Check):</Label>
               <div className="space-y-1 rounded-md border border-border bg-secondary/30 p-2.5 text-xs">
                 {eligibility.checks.map((c, idx) => (
                   <div key={idx} className="flex items-center justify-between">
@@ -623,7 +623,7 @@ export function UserLoanApplySection() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpenApply(false)}>
-              Cancel
+              रद्द करें (Cancel)
             </Button>
             <Button
               onClick={handleApplyLoan}
@@ -631,7 +631,7 @@ export function UserLoanApplySection() {
               className="gap-2"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Submit Application
+              आवेदन सबमिट करें (Submit)
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -641,20 +641,20 @@ export function UserLoanApplySection() {
       <Dialog open={!!payEmi} onOpenChange={() => setPayEmi(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Pay EMI Installment</DialogTitle>
+            <DialogTitle>EMI किश्त का भुगतान करें</DialogTitle>
             <DialogDescription>
-              Record payment for Installment #{payEmi?.installment_no} (Due {payEmi?.due_date})
+              किश्त सं. #{payEmi?.installment_no} का भुगतान दर्ज करें (नियत तिथि: {payEmi?.due_date})
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3 py-2">
             <div className="rounded-lg border border-border p-3 text-center">
-              <span className="text-xs text-muted-foreground">EMI Amount</span>
+              <span className="text-xs text-muted-foreground">EMI किश्त राशि</span>
               <p className="text-2xl font-bold text-primary">{inr(payEmi?.amount ?? 0)}</p>
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="pay-date">Payment Date</Label>
+              <Label htmlFor="pay-date">भुगतान तिथि (Payment Date)</Label>
               <Input
                 id="pay-date"
                 type="date"
@@ -664,33 +664,33 @@ export function UserLoanApplySection() {
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="pay-method">Payment Method</Label>
+              <Label htmlFor="pay-method">भुगतान का माध्यम (Method)</Label>
               <Input
                 id="pay-method"
                 value={payMethod}
                 onChange={(e) => setPayMethod(e.target.value)}
-                placeholder="UPI, NetBanking, Bank Transfer"
+                placeholder="UPI, गूगल पे, बैंक ट्रांसफर, कैश"
               />
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="pay-ref">Transaction Reference / UTR</Label>
+              <Label htmlFor="pay-ref">ट्रांजैक्शन / UTR नंबर (Reference)</Label>
               <Input
                 id="pay-ref"
                 value={payRef}
                 onChange={(e) => setPayRef(e.target.value)}
-                placeholder="e.g. UTR123456789"
+                placeholder="उदा. UTR123456789"
               />
             </div>
           </div>
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setPayEmi(null)}>
-              Cancel
+              रद्द करें
             </Button>
             <Button onClick={handlePayEmiSubmit} disabled={paying}>
               {paying && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Submit Payment
+              भुगतान दर्ज करें (Submit)
             </Button>
           </DialogFooter>
         </DialogContent>

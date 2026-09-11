@@ -57,37 +57,37 @@ export function AppHeader({ email, fullName, role }: AppHeaderProps) {
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
                 activeOptions={{ exact: true }}
               >
-                Dashboard
+                डैशबोर्ड
               </Link>
               <Link
                 to="/properties"
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
               >
-                Properties
+                प्रॉपर्टीज (घर/प्लॉट)
               </Link>
               <Link
                 to="/galas"
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
               >
-                Galas
+                कमर्शियल गाला
               </Link>
               <Link
                 to="/loans"
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
               >
-                Loans
+                होम लोन &amp; किश्तें
               </Link>
               <Link
                 to="/site-editor"
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
               >
-                Website
+                वेबसाइट एडिटर
               </Link>
               <Link
                 to="/reports"
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
               >
-                Reports
+                रिपोर्ट्स
               </Link>
             </nav>
           )}
@@ -98,13 +98,13 @@ export function AppHeader({ email, fullName, role }: AppHeaderProps) {
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
                 activeOptions={{ exact: true }}
               >
-                Dashboard
+                डैशबोर्ड
               </Link>
               <Link
                 to="/my-property"
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground [&.active]:bg-secondary [&.active]:text-foreground"
               >
-                My Property
+                मेरी प्रॉपर्टी &amp; लोन
               </Link>
             </nav>
           )}
@@ -112,7 +112,7 @@ export function AppHeader({ email, fullName, role }: AppHeaderProps) {
         <div className="flex items-center gap-3">
           {role && (
             <span className="hidden rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground sm:inline">
-              {role === "admin" ? "Admin" : "Buyer"}
+              {role === "admin" ? "एडमिन" : "ग्राहक / खरीदार"}
             </span>
           )}
           <DropdownMenu>
@@ -128,19 +128,19 @@ export function AppHeader({ email, fullName, role }: AppHeaderProps) {
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>
                 <div className="flex flex-col">
-                  <span className="text-sm font-medium">{fullName || "Account"}</span>
+                  <span className="text-sm font-medium">{fullName || "प्रोफ़ाइल खाता"}</span>
                   <span className="text-xs text-muted-foreground">{email}</span>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => navigate({ to: "/profile" })}>
                 <UserIcon className="mr-2 h-4 w-4" />
-                Profile
+                मेरी प्रोफ़ाइल
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
                 <LogOut className="mr-2 h-4 w-4" />
-                Sign out
+                लॉग आउट (Sign Out)
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

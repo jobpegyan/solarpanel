@@ -355,9 +355,9 @@ function LoansPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Loans</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">होम लोन &amp; किश्त प्रबंधन</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Issue tenant loans, track EMIs and record repayments.
+            ग्राहकों को लोन जारी करें, EMI किश्तों पर नज़र रखें और भुगतान दर्ज करें।
           </p>
         </div>
         <div className="flex gap-2">
@@ -371,25 +371,23 @@ function LoansPage() {
             ) : (
               <Zap className="mr-2 h-4 w-4" />
             )}
-            Apply penalties
+            पेनाल्टी अपडेट करें
           </Button>
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
-            New loan
+            + नया लोन जारी करें
           </Button>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Mini label="Active loans" value={String(totals.active)} />
-        <Mini label="Disbursed (active)" value={inr(totals.disbursed)} />
-        <Mini label="Collected" value={inr(totals.collected)} tone="ok" />
-        <Mini label="Outstanding" value={inr(totals.outstanding)} tone="warn" />
+        <Mini label="सक्रिय लोन खाते" value={String(totals.active)} />
+        <Mini label="कुल वितरित राशि (सक्रिय)" value={inr(totals.disbursed)} />
+        <Mini label="कुल प्राप्त राशि (Collected)" value={inr(totals.collected)} tone="ok" />
+        <Mini label="कुल बकाया लोन राशि" value={inr(totals.outstanding)} tone="warn" />
       </div>
 
       <LoanApplicationsAdmin />
-
-
 
       <Card>
         <CardContent className="p-4 sm:p-6">
@@ -397,24 +395,31 @@ function LoansPage() {
             <div className="relative min-w-[220px] flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search tenant or purpose…"
+                placeholder="ऋणदाता का नाम या उद्देश्य खोजें…"
                 className="pl-9"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
             <div className="flex gap-1 rounded-md border border-border p-1">
-              {(["all", "active", "closed", "foreclosed", "renewed", "defaulted"] as const).map((f) => (
+              {[
+                { id: "all", label: "सभी" },
+                { id: "active", label: "सक्रिय (Active)" },
+                { id: "closed", label: "बंद (Closed)" },
+                { id: "foreclosed", label: "फॉरक्लोज्ड" },
+                { id: "renewed", label: "नवीनीकृत" },
+                { id: "defaulted", label: "डिफ़ॉल्टेड" },
+              ].map((tab) => (
                 <button
-                  key={f}
-                  onClick={() => setStatusFilter(f)}
+                  key={tab.id}
+                  onClick={() => setStatusFilter(tab.id as any)}
                   className={`rounded px-3 py-1 text-sm capitalize transition ${
-                    statusFilter === f
+                    statusFilter === tab.id
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {f}
+                  {tab.label}
                 </button>
               ))}
             </div>
@@ -424,14 +429,14 @@ function LoansPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Borrower</TableHead>
-                  <TableHead>Principal</TableHead>
-                  <TableHead>Rate</TableHead>
-                  <TableHead>Tenure</TableHead>
-                  <TableHead>EMI</TableHead>
-                  <TableHead>Last EMI Paid</TableHead>
-                  <TableHead>Progress</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>ऋणदाता (Borrower)</TableHead>
+                  <TableHead>मूल राशि (Principal)</TableHead>
+                  <TableHead>ब्याज दर</TableHead>
+                  <TableHead>अवधि (Tenure)</TableHead>
+                  <TableHead>मासिक EMI</TableHead>
+                  <TableHead>अंतिम EMI भुगतान तिथि</TableHead>
+                  <TableHead>प्रगति (Progress)</TableHead>
+                  <TableHead>स्थिति (Status)</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
               </TableHeader>

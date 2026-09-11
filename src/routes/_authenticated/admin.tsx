@@ -100,24 +100,24 @@ function AdminDashboard() {
     <div className="space-y-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Admin Dashboard</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">एडमिन डैशबोर्ड</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Live overview of sale properties, galas, property bookings, and loans.
+            प्रॉपर्टी बिक्री, कमर्शियल गाला, बुकिंग और होम लोन का लाइव ओवरव्यू।
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
-          Refresh
+          रिफ्रेश करें
         </Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard icon={<DoorOpen className="h-4 w-4" />} label="Properties for Sale" value={fmt(s?.propertiesTotal, isLoading)} />
-        <StatCard icon={<DoorOpen className="h-4 w-4" />} label="Commercial Galas" value={fmt(s?.galasTotal, isLoading)} />
-        <StatCard icon={<ClipboardList className="h-4 w-4" />} label="Pending Property Requests" value={fmt(s?.pendingBookings, isLoading)} tone={s?.pendingBookings ? "warn" : undefined} />
-        <StatCard icon={<Landmark className="h-4 w-4" />} label="Active Loans" value={fmt(s?.activeLoans, isLoading)} />
-        <StatCard icon={<IndianRupee className="h-4 w-4" />} label="Total Loans Disbursed" value={isLoading ? "…" : inr(s?.loanDisbursed ?? 0)} />
-        <StatCard icon={<AlertCircle className="h-4 w-4" />} label="Pending Loan EMIs" value={isLoading ? "…" : inr(s?.loanPending ?? 0)} tone="warn" />
+        <StatCard icon={<DoorOpen className="h-4 w-4" />} label="बिक्री हेतु उपलब्ध प्रॉपर्टीज़" value={fmt(s?.propertiesTotal, isLoading)} />
+        <StatCard icon={<DoorOpen className="h-4 w-4" />} label="कमर्शियल गाला (Galas)" value={fmt(s?.galasTotal, isLoading)} />
+        <StatCard icon={<ClipboardList className="h-4 w-4" />} label="लंबित प्रॉपर्टी बुकिंग" value={fmt(s?.pendingBookings, isLoading)} tone={s?.pendingBookings ? "warn" : undefined} />
+        <StatCard icon={<Landmark className="h-4 w-4" />} label="सक्रिय लोन खाते (Active Loans)" value={fmt(s?.activeLoans, isLoading)} />
+        <StatCard icon={<IndianRupee className="h-4 w-4" />} label="कुल वितरित लोन राशि" value={isLoading ? "…" : inr(s?.loanDisbursed ?? 0)} />
+        <StatCard icon={<AlertCircle className="h-4 w-4" />} label="बकाया लोन EMI किश्तें" value={isLoading ? "…" : inr(s?.loanPending ?? 0)} tone="warn" />
       </div>
 
       <PendingPropertyRequestsCard />
@@ -129,22 +129,22 @@ function AdminDashboard() {
         <CardHeader>
           <div className="flex items-center gap-2">
             <ClipboardList className="h-5 w-5 text-primary" />
-            <CardTitle>Quick Actions</CardTitle>
+            <CardTitle>क्विक एक्शन (Quick Actions)</CardTitle>
           </div>
-          <CardDescription>Manage property listings, galas and loans.</CardDescription>
+          <CardDescription>प्रॉपर्टी लिस्टिंग, गाला, लोन और वेबसाइट प्रबंधित करें।</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
           <Button asChild>
-            <Link to="/properties">Manage Properties</Link>
+            <Link to="/properties">प्रॉपर्टीज़ प्रबंधित करें</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/galas">Manage Galas</Link>
+            <Link to="/galas">गाला प्रबंधित करें</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/loans">Manage Loans</Link>
+            <Link to="/loans">होम लोन प्रबंधित करें</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/site-editor">Edit Website</Link>
+            <Link to="/site-editor">वेबसाइट एडिटर</Link>
           </Button>
         </CardContent>
       </Card>
@@ -335,16 +335,15 @@ function SmsOtpToggleCard() {
       <CardHeader>
         <div className="flex items-center gap-2">
           <MessageSquare className="h-5 w-5 text-primary" />
-          <CardTitle>Signup SMS OTP</CardTitle>
+          <CardTitle>साइनअप मोबाइल OTP सत्यापन</CardTitle>
         </div>
         <CardDescription>
-          When enabled, new users must verify their mobile via a 6-digit OTP during signup.
-          When disabled, the phone is saved to their profile without verification.
+          चालू होने पर, नए ग्राहकों को खाता बनाते समय 6-अंकों का मोबाइल OTP सत्यापित करना अनिवार्य होगा।
         </CardDescription>
       </CardHeader>
       <CardContent className="flex items-center justify-between">
         <Label htmlFor="sms-otp-toggle" className="text-sm">
-          {isLoading ? "Loading…" : enabled ? "OTP verification is ON" : "OTP verification is OFF"}
+          {isLoading ? "लोड हो रहा है…" : enabled ? "OTP सत्यापन चालू (ON) है" : "OTP सत्यापन बंद (OFF) है"}
         </Label>
         <Switch
           id="sms-otp-toggle"
@@ -394,15 +393,15 @@ function LoanConfigCard() {
       <CardHeader>
         <div className="flex items-center gap-2">
           <Landmark className="h-5 w-5 text-primary" />
-          <CardTitle>Loan configuration</CardTitle>
+          <CardTitle>होम लोन नियम एवं पात्रता सेटिंग्स</CardTitle>
         </div>
         <CardDescription>
-          Eligibility rules and penalty settings applied across all loans.
+          सभी लोन आवेदनों पर लागू होने वाले ब्याज दर, अधिकतम सीमा और पेनल्टी नियम।
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <Label>Interest rate (% per year)</Label>
+          <Label>डिफ़ॉल्ट ब्याज दर (% प्रति वर्ष)</Label>
           <Input
             type="number"
             min={0}
@@ -413,11 +412,11 @@ function LoanConfigCard() {
             }
           />
           <p className="text-xs text-muted-foreground">
-            Shown to tenants while applying and prefilled on new loans.
+            ग्राहकों को लोन आवेदन करते समय दिखाई देने वाली प्राथमिक ब्याज दर।
           </p>
         </div>
         <div className="grid gap-2">
-          <Label>Interest method</Label>
+          <Label>ब्याज गणना विधि (Interest Method)</Label>
           <Select
             value={cfg.default_interest_method}
             onValueChange={(v) =>
@@ -428,14 +427,14 @@ function LoanConfigCard() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="reducing">Reducing balance</SelectItem>
-              <SelectItem value="flat">Flat rate</SelectItem>
+              <SelectItem value="reducing">घटती शेष राशि (Reducing balance)</SelectItem>
+              <SelectItem value="flat">समान फ्लैट दर (Flat rate)</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="grid gap-2">
 
-          <Label>Max loan amount (₹)</Label>
+          <Label>अधिकतम लोन पात्रता राशि (₹)</Label>
           <Input
             type="number"
             min={0}
@@ -444,7 +443,7 @@ function LoanConfigCard() {
           />
         </div>
         <div className="grid gap-2">
-          <Label>Max tenure (months)</Label>
+          <Label>अधिकतम लोन अवधि (माह)</Label>
           <Input
             type="number"
             min={1}

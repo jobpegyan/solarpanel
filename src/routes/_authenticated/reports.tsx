@@ -186,30 +186,30 @@ function ReportsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Reports & Exports</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">रिपोर्ट्स &amp; एक्सपोर्ट (CSV)</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Summarised metrics for property sales and loan portfolios with one-click CSV exports.
+          प्रॉपर्टी बिक्री और होम लोन पोर्टफोलियो का संपूर्ण सारांश एवं 1-क्लिक CSV एक्सपोर्ट।
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Date range</CardTitle>
-          <CardDescription>Applies to EMI and loan summary views below.</CardDescription>
+          <CardTitle>दिनांक सीमा (Date Range)</CardTitle>
+          <CardDescription>नीचे दी गई EMI और लोन रिपोर्ट पर लागू होता है।</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap items-end gap-3">
             <div className="grid gap-2">
-              <Label>From</Label>
+              <Label>प्रारंभ तिथि (From)</Label>
               <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
             </div>
             <div className="grid gap-2">
-              <Label>To</Label>
+              <Label>अंतिम तिथि (To)</Label>
               <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
             </div>
             <div className="ml-auto flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => { setFrom(defaultFrom); setTo(defaultTo); }}>
-                Reset
+                रीसेट करें
               </Button>
               <Button
                 variant="outline"
@@ -220,7 +220,7 @@ function ReportsPage() {
                   setTo(new Date().toISOString().slice(0, 10));
                 }}
               >
-                This month
+                इस महीने
               </Button>
             </div>
           </div>
@@ -237,13 +237,13 @@ function ReportsPage() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="h-5 w-5 text-primary" />
-                <CardTitle>Property Inventory</CardTitle>
+                <CardTitle>प्रॉपर्टी डायरेक्टरी (Inventory)</CardTitle>
               </div>
-              <CardDescription>Overview of registered sale properties & galas.</CardDescription>
+              <CardDescription>पंजीकृत बिक्री प्रॉपर्टीज और कमर्शियल गाला की कुल संख्या।</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Row label="Total Sale Properties" value={String(summary.totalProperties)} />
-              <Row label="Total Commercial Galas" value={String(summary.totalGalas)} />
+              <Row label="कुल बिक्री प्रॉपर्टीज़ (Plots/Homes)" value={String(summary.totalProperties)} />
+              <Row label="कुल कमर्शियल गाला" value={String(summary.totalGalas)} />
             </CardContent>
           </Card>
 
@@ -251,17 +251,17 @@ function ReportsPage() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Landmark className="h-5 w-5 text-primary" />
-                <CardTitle>Loans & EMIs</CardTitle>
+                <CardTitle>लोन एवं EMI रिपोर्ट</CardTitle>
               </div>
-              <CardDescription>EMI collection and loan portfolio overview.</CardDescription>
+              <CardDescription>मासिक EMI वसूली और लोन खाते का विवरण।</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Row label="EMI billed" value={inr(summary.emiBilled)} />
-              <Row label="EMI collected" value={inr(summary.emiCollected)} tone="ok" />
-              <Row label="EMI pending" value={inr(summary.emiPending)} tone="warn" />
-              <Row label="Active loans" value={String(summary.activeLoans)} />
-              <Row label="Total disbursed (all)" value={inr(summary.disbursed)} />
-              <Progress pct={emiPct} label={`${emiPct}% collected`} />
+              <Row label="कुल देय EMI (Billed)" value={inr(summary.emiBilled)} />
+              <Row label="प्राप्त EMI (Collected)" value={inr(summary.emiCollected)} tone="ok" />
+              <Row label="बकाया EMI (Pending)" value={inr(summary.emiPending)} tone="warn" />
+              <Row label="सक्रिय लोन खाते" value={String(summary.activeLoans)} />
+              <Row label="कुल वितरित राशि (Disbursed)" value={inr(summary.disbursed)} />
+              <Progress pct={emiPct} label={`${emiPct}% किश्तें जमा हुई`} />
             </CardContent>
           </Card>
         </div>
@@ -271,35 +271,35 @@ function ReportsPage() {
         <CardHeader>
           <div className="flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-primary" />
-            <CardTitle>Downloads</CardTitle>
+            <CardTitle>डेटा डाउनलोड (CSV Exports)</CardTitle>
           </div>
           <CardDescription>
-            Exports are CSV files, ready for Excel or Google Sheets.
+            Excel या Google Sheets में खोलने योग्य CSV फाइलें।
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <ExportButton
             icon={<FileSpreadsheet className="h-4 w-4" />}
-            title="Properties Directory"
-            subtitle="Full property catalog"
+            title="प्रॉपर्टीज़ कैटलॉग (CSV)"
+            subtitle="सभी घर और प्लॉट की सूची"
             onClick={exportProperties}
           />
           <ExportButton
             icon={<FileSpreadsheet className="h-4 w-4" />}
-            title="Galas Directory"
-            subtitle="Commercial galas catalog"
+            title="कमर्शियल गाला डायरेक्टरी (CSV)"
+            subtitle="गाला विवरण और दरें"
             onClick={exportGalas}
           />
           <ExportButton
             icon={<Landmark className="h-4 w-4" />}
-            title="Loan EMIs"
-            subtitle="Filtered by selected date range"
+            title="EMI किश्त रिकॉर्ड (CSV)"
+            subtitle="चुनी गई तारीख सीमा के अनुसार"
             onClick={exportLoanEmis}
           />
           <ExportButton
             icon={<Landmark className="h-4 w-4" />}
-            title="Loans (all)"
-            subtitle="Full loan portfolio"
+            title="सभी होम लोन खाते (CSV)"
+            subtitle="संपूर्ण लोन पोर्टफोलियो सूची"
             onClick={exportLoans}
           />
         </CardContent>

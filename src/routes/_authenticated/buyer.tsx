@@ -187,19 +187,19 @@ function BuyerPortal() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <header className="mb-6">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Hi {profile?.full_name?.split(" ")[0] || "there"} 👋
+            नमस्ते {profile?.full_name?.split(" ")[0] || "ग्राहक"} 👋
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your gala purchase, payments and financing at a glance.
+            आपकी प्रॉपर्टी खरीदारी, जमा राशि, और होम लोन का पूर्ण विवरण।
           </p>
         </header>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            ["Galas purchased", String(sales.length)],
-            ["Total value", inr(totalPrice)],
-            ["Amount paid", inr(paid)],
-            ["Loan outstanding", inr(outstandingLoan)],
+            ["खरीदे गए गाला/प्रॉपर्टी", String(sales.length)],
+            ["कुल कुल मूल्य", inr(totalPrice)],
+            ["कुल जमा राशि", inr(paid)],
+            ["बकाया लोन राशि", inr(outstandingLoan)],
           ].map(([l, v]) => (
             <Card key={l}>
               <CardContent className="p-4">
@@ -214,9 +214,9 @@ function BuyerPortal() {
           <Card className="mt-6 border-primary/40">
             <CardContent className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-sm font-medium">Next EMI due</p>
+                <p className="text-sm font-medium">अगली EMI किश्त नियत तिथि</p>
                 <p className="text-xs text-muted-foreground">
-                  Installment #{nextEmi.installment_no} · {nextEmi.due_date}
+                  किश्त सं. #{nextEmi.installment_no} · नियत तिथि: {nextEmi.due_date}
                 </p>
               </div>
               <p className="text-xl font-semibold">{inr(Number(nextEmi.amount))}</p>
@@ -226,12 +226,12 @@ function BuyerPortal() {
 
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle className="text-base">My galas</CardTitle>
+            <CardTitle className="text-base">मेरी प्रॉपर्टीज एवं कमर्शियल गाला</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {sales.length === 0 && (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                No gala purchase recorded yet.
+                अभी तक कोई गाला या प्रॉपर्टी बुकिंग दर्ज नहीं हुई है।
               </p>
             )}
             {sales.map((s) => {
@@ -243,13 +243,13 @@ function BuyerPortal() {
                 <div key={s.id} className="rounded-lg border border-border p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="font-medium">Gala {s.galas?.gala_number ?? "—"}</p>
+                      <p className="font-medium">गाला सं. {s.galas?.gala_number ?? "—"}</p>
                       <p className="text-xs text-muted-foreground">
-                        {s.galas?.floor ? `Floor ${s.galas.floor} · ` : ""}
-                        {s.galas?.area_sqft || 0} sq ft · booked on {s.sale_date}
+                        {s.galas?.floor ? `मंजिल ${s.galas.floor} · ` : ""}
+                        {s.galas?.area_sqft || 0} वर्ग फ़ीट · बुकिंग तिथि: {s.sale_date}
                       </p>
                     </div>
-                    <Badge variant="secondary">{s.status}</Badge>
+                    <Badge variant="secondary">{s.status === "active" ? "सक्रिय" : s.status}</Badge>
                   </div>
                   <div className="mt-3 flex items-center gap-3">
                     <Progress value={pct} className="h-2" />
@@ -258,7 +258,7 @@ function BuyerPortal() {
                     </span>
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Balance: {inr(round2(Number(s.sale_price) - salePaid))}
+                    शेष राशि: {inr(round2(Number(s.sale_price) - salePaid))}
                   </p>
                 </div>
               );
@@ -272,25 +272,25 @@ function BuyerPortal() {
 
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle className="text-base">Payment & deposit ledger</CardTitle>
+            <CardTitle className="text-base">भुगतान एवं डिपॉजिट खाता (Payment Ledger)</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Reason</TableHead>
-                    <TableHead>Refund status</TableHead>
+                    <TableHead>तिथि</TableHead>
+                    <TableHead>प्रकार</TableHead>
+                    <TableHead>राशि</TableHead>
+                    <TableHead>विवरण / कारण</TableHead>
+                    <TableHead>रिफंड स्थिति</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {ledger.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
-                        No entries yet.
+                        अभी कोई प्रविष्टि नहीं है।
                       </TableCell>
                     </TableRow>
                   )}
@@ -299,7 +299,7 @@ function BuyerPortal() {
                       <TableCell>{l.transaction_date}</TableCell>
                       <TableCell>
                         <Badge variant={l.transaction_type === "deposit" ? "default" : "secondary"}>
-                          {l.transaction_type}
+                          {l.transaction_type === "deposit" ? "डिपॉजिट" : l.transaction_type}
                         </Badge>
                       </TableCell>
                       <TableCell>{inr(Number(l.amount))}</TableCell>
